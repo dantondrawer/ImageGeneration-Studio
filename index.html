@@ -86,15 +86,8 @@ main{overflow-y:auto;position:relative}
 .hitem .d{color:var(--muted);font-size:12px}
 .modal{position:fixed;inset:0;background:#000d;z-index:50;display:none;align-items:center;justify-content:center;padding:30px}
 .modal.open{display:flex}
-.lb{display:flex;gap:0;max-width:1400px;width:100%;max-height:100%;background:var(--panel);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
-.lb .imgwrap{flex:1;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#1c1c1c 0 25%,#232323 0 50%) 0 0/20px 20px;min-width:0}
-.lb .imgwrap img{max-width:100%;max-height:calc(100vh - 60px);display:block}
-.lb .info{width:340px;padding:20px;overflow-y:auto;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
-.lb .info h3{margin:0;font-size:13px;color:var(--muted);font-weight:500}
-.lb .info .ptxt{white-space:pre-wrap;word-break:break-word}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px}
 .kv div:nth-child(odd){color:var(--muted)}
-.lb .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
 .tpl{max-width:760px;width:100%;background:var(--panel);border-radius:14px;border:1px solid var(--line);max-height:100%;overflow:auto}
 .tpl .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:16px}
 .tpl .t{border:1px solid var(--line2);border-radius:10px;padding:12px;cursor:pointer}
@@ -104,7 +97,68 @@ main{overflow-y:auto;position:relative}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#333;padding:10px 16px;border-radius:10px;z-index:100;display:none;max-width:600px}
 .keyok{color:var(--ok);font-size:12px}
 .keyno{color:#f59e0b;font-size:12px}
-@media (max-width:820px){.app{grid-template-columns:1fr;grid-template-rows:56px auto auto;height:auto}header{grid-column:1}aside{border-right:0}main{min-height:60vh}.lb{flex-direction:column}.lb .info{width:auto}}
+@media (max-width:820px){.app{grid-template-columns:1fr;grid-template-rows:56px auto auto;height:auto}header{grid-column:1}aside{border-right:0}main{min-height:60vh}.viewer.open{display:block;overflow:auto}.vside{padding:20px}.vstage{min-height:80vh}}
+.viewer{position:fixed;inset:0;background:#1a1a1a;z-index:60;display:none;grid-template-columns:minmax(0,1fr) 380px}
+.viewer.open{display:grid}
+.vstage{position:relative;display:flex;flex-direction:column;align-items:center;padding:28px 70px 18px;gap:14px;min-height:0;min-width:0}
+.vimgbox{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.vimg{position:relative;line-height:0;max-width:100%;background:repeating-conic-gradient(#1c1c1c 0 25%,#262626 0 50%) 0 0/20px 20px}
+.vimg img{max-width:100%;max-height:calc(100vh - 210px);display:block;user-select:none;-webkit-user-drag:none}
+.vimg canvas{position:absolute;inset:0;width:100%;height:100%}
+#vMask{opacity:.45;pointer-events:none}
+#vDraw{touch-action:none;cursor:crosshair}
+#vDraw[data-tool=text]{cursor:text}
+#vDraw[data-tool=select]{cursor:default}
+.vtxt{position:absolute;background:#000a;border:1px dashed #fffa;outline:none;padding:2px 5px;font-weight:600;min-width:140px;line-height:1.2;z-index:5;font-family:system-ui,sans-serif}
+.vbusy{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#000a;color:#fff;line-height:1.4;z-index:6}
+.vbusy.on{display:flex}
+#vPartial{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.75}
+#vPartial:not([src]){display:none}
+.spin{position:relative;width:30px;height:30px;border:3px solid #fff4;border-top-color:#fff;border-radius:50%;animation:rot 1s linear infinite}
+.vbusy span{position:relative;background:#000a;padding:3px 10px;border-radius:20px}
+@keyframes rot{to{transform:rotate(360deg)}}
+.vtools{display:flex;align-items:center;gap:3px;background:#262626;border:1px solid #3a3a3a;border-radius:14px;padding:5px}
+.vtools button,.vtools label{width:36px;height:36px;border-radius:10px;border:0;background:transparent;color:#ddd;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.vtools button:hover,.vtools label:hover{background:#333}
+.vtools button.on{background:#3d3d3d;color:#fff}
+.vtools button:disabled{opacity:.35;cursor:default;background:transparent}
+.vtools svg{width:18px;height:18px}
+.vtools .sep{width:1px;height:22px;background:#3a3a3a;margin:0 4px}
+.vtools input[type=color]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+#vSwatch{width:20px;height:20px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px #0006}
+#vSizeDot{background:#ddd;border-radius:50%}
+.vedit{width:min(620px,100%);border:1px solid #3a3a3a;border-radius:20px;background:#1f1f1f;padding:8px 8px 8px 10px}
+.vedit .vrow{display:flex;align-items:flex-end;gap:6px}
+.vedit textarea{flex:1;resize:none;background:transparent;border:0;outline:none;padding:6px 4px;max-height:140px;min-height:32px}
+.vedit .attachments{padding:2px 4px 6px}
+.vedit .att .num{position:absolute;left:2px;top:2px;background:#000b;font-size:10px;border-radius:4px;padding:0 4px;line-height:16px}
+.vhint{color:var(--muted);font-size:12px;min-height:16px;text-align:center}
+.vnav{position:absolute;top:45%;left:14px;width:42px;height:42px;border-radius:50%;border:1px solid #3a3a3a;background:#262626;color:#ddd;font-size:22px;line-height:1}
+.vnav.r{left:auto;right:14px}
+.vnav:hover{background:#333}
+.vside{position:relative;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:60px 32px 32px;overflow-y:auto}
+.vclose{position:absolute;top:14px;right:14px}
+.vthumbs{display:flex;flex-wrap:wrap;gap:8px}
+.vthumbs img{width:56px;height:56px;border-radius:10px;object-fit:cover;border:1px solid #3a3a3a}
+.vprompt{font-weight:600;font-size:16px;line-height:1.45;white-space:pre-wrap;word-break:break-word;max-height:40vh;overflow:auto}
+.vrev{color:var(--muted);font-size:12px;white-space:pre-wrap}
+.vkv{display:grid;grid-template-columns:130px 1fr;gap:6px 10px;font-size:13px;color:#cfcfcf}
+.vkv div:nth-child(odd){color:var(--muted)}
+.vbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid #444;border-radius:999px;padding:8px 15px;background:transparent;font-weight:500}
+.pill:hover{background:#2a2a2a}
+.pill.primary{background:#fff;color:#111;border-color:#fff}
+.pill svg{width:15px;height:15px}
+.vlinks{display:flex;flex-wrap:wrap;gap:4px 10px;color:var(--muted);font-size:12px}
+.vlinks button{background:none;border:0;color:var(--muted);padding:0;text-decoration:underline}
+.vlinks button:hover{color:var(--text)}
+.modal#codeModal{z-index:70}
+.codebox{width:min(860px,100%);max-height:100%;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.codebox .ch{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px}
+.tabs button{background:transparent;border:0;border-radius:8px;padding:6px 12px;color:var(--muted)}
+.tabs button.on{background:#333;color:var(--text)}
+#codePre{margin:0;padding:16px;overflow:auto;font:12.5px/1.55 ui-monospace,Consolas,monospace;white-space:pre;flex:1}
 .costline{color:var(--muted);font-size:12px;padding:6px 24px 16px}
 </style>
 </head>
@@ -229,22 +283,64 @@ main{overflow-y:auto;position:relative}
   <div class="db" id="histList"></div>
 </div>
 
-<div class="modal" id="lightbox">
-  <div class="lb">
-    <div class="imgwrap"><img id="lbImg" alt=""></div>
-    <div class="info">
-      <div style="display:flex;justify-content:space-between;align-items:center"><h3>Prompt</h3><button class="btn" id="lbClose">✕</button></div>
-      <div class="ptxt" id="lbPrompt"></div>
-      <div id="lbRevisedWrap"><h3>Revised prompt</h3><div class="ptxt" id="lbRevised"></div></div>
-      <h3>Settings</h3>
-      <div class="kv" id="lbKv"></div>
-      <div class="btns">
-        <button class="btn primary" id="lbDl">Download</button>
-        <button class="btn outline" id="lbEdit">Edit this image</button>
-        <button class="btn outline" id="lbReuse">Reuse settings</button>
-        <button class="btn outline" id="lbCopy">Copy prompt</button>
+<div class="viewer" id="viewer">
+  <div class="vstage">
+    <button class="vnav" id="vPrev" title="Previous (←)">&#8249;</button>
+    <button class="vnav r" id="vNext" title="Next (→)">&#8250;</button>
+    <div class="vimgbox">
+      <div class="vimg" id="vImgWrap">
+        <img id="vImg" alt="">
+        <canvas id="vMask"></canvas>
+        <canvas id="vDraw" data-tool="pen"></canvas>
+        <div class="vbusy" id="vBusy"><img id="vPartial" alt=""><div class="spin"></div><span>Editing…</span></div>
       </div>
     </div>
+    <div class="vtools" id="vTools">
+      <button data-tool="select" title="Select & move (V) — Delete to remove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3l14 7-6 2-2 6z"/></svg></button>
+      <button data-tool="pen" class="on" title="Draw (P)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+      <button data-tool="text" title="Text note (T)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h10M8 6v12M15 10h6M15 14h6M15 18h6"/></svg></button>
+      <button data-tool="mask" title="Mask (M) — paint the area to regenerate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="1.6" fill="currentColor"/><circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="6" cy="12" r="1.6" fill="currentColor"/><circle cx="11" cy="11" r="1.6" fill="currentColor"/><path d="m15 15 6 6m0-6-6 6"/></svg></button>
+      <button id="vSize" title="Brush size"><span id="vSizeDot" style="width:8px;height:8px"></span></button>
+      <label title="Color"><span id="vSwatch"></span><input type="color" id="vColor" value="#ef4444"></label>
+      <button id="vClear" title="Clear all annotations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m14 4 6 6-8 8H6v-6z"/><path d="M3 21h8"/></svg></button>
+      <span class="sep"></span>
+      <button id="vUndo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button id="vRedo" title="Redo (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+    </div>
+    <div class="vedit">
+      <div class="attachments" id="vRefs"></div>
+      <div class="vrow">
+        <button class="iconbtn" id="vAttach" title="Add reference images (#2, #3…)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></button>
+        <input type="file" id="vFile" accept="image/png,image/jpeg,image/webp" multiple hidden>
+        <textarea id="vPrompt2" rows="1" placeholder="Describe edits"></textarea>
+        <button class="iconbtn send" id="vSend" title="Send edit (Enter)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+      </div>
+    </div>
+    <div class="vhint" id="vHint"></div>
+  </div>
+  <div class="vside">
+    <button class="btn vclose" id="vClose" title="Close (Esc)">✕</button>
+    <div class="vthumbs" id="vThumbs"></div>
+    <div class="vprompt" id="vPrompt"></div>
+    <div class="vrev" id="vRevised"></div>
+    <div class="vkv" id="vKv"></div>
+    <div class="vbtns">
+      <button class="pill primary" id="vCode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Code</button>
+      <button class="pill" id="vDl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>Download</button>
+      <button class="pill" id="vCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Copy</button>
+    </div>
+    <div class="vlinks"><button id="vUse">Use as reference in sidebar</button><button id="vReuse">Reuse prompt &amp; settings</button><button id="vCopyP">Copy prompt</button></div>
+  </div>
+</div>
+
+<div class="modal" id="codeModal">
+  <div class="codebox">
+    <div class="ch">
+      <div class="tabs" id="codeTabs"><button data-l="curl" class="on">curl</button><button data-l="python">Python</button><button data-l="js">JavaScript</button></div>
+      <span><button class="btn outline" id="codeCopy">Copy</button> <button class="btn" id="codeClose">✕</button></span>
+    </div>
+    <pre id="codePre"></pre>
+    <div class="hint" style="padding:0 16px 14px">Set the OPENAI_API_KEY environment variable before running. Input files: image_1.png = the edited image, image_2.png… = reference images, mask.png = mask.</div>
   </div>
 </div>
 
@@ -446,7 +542,7 @@ function makeCard(){
   gallery.prepend(el); updateEmpty(); return el;
 }
 function finishCard(el, run, idx){
-  el.className='card';
+  el.className='card'; el._item={run,idx};
   const img=el.querySelector('img'); img.src=run.images[idx]; img.style.display='block';
   el.querySelector('.status')?.remove();
   const acts=document.createElement('div'); acts.className='acts';
@@ -457,7 +553,7 @@ function finishCard(el, run, idx){
     if(a==='dl') return download(run,idx);
     if(a==='edit') return useAsInput(run.images[idx]);
     if(a==='del'){el.remove();updateEmpty();return;}
-    openLightbox(run,idx);
+    openViewer(run,idx);
   };
 }
 function errorCard(el,msg){el.className='card err';el.innerHTML='';el.textContent=msg;el.onclick=null;
@@ -466,28 +562,276 @@ $('#clearBtn').onclick=()=>{gallery.innerHTML='';updateEmpty();};
 
 function extOf(run){return run.params.output_format||'png';}
 function download(run,idx){const a=document.createElement('a');a.href=run.images[idx];a.download=`image-${new Date(run.time).toISOString().replace(/[:.]/g,'-')}-${idx+1}.${extOf(run)}`;a.click();}
-async function useAsInput(dataUrl){const blob=await (await fetch(dataUrl)).blob();addFiles([new File([blob],'input.'+(blob.type.split('/')[1]||'png'),{type:blob.type})]);$('#lightbox').classList.remove('open');$('#secPrompt').classList.remove('collapsed');promptEl.focus();toast('Added as reference image — describe the edit and send.');}
+async function useAsInput(dataUrl){const blob=await (await fetch(dataUrl)).blob();addFiles([new File([blob],'input.'+(blob.type.split('/')[1]||'png'),{type:blob.type})]);closeViewer();$('#secPrompt').classList.remove('collapsed');promptEl.focus();toast('Added as reference image — describe the edit and send.');}
 
-/* ---------- Lightbox ---------- */
-let lbCur=null;
-function openLightbox(run,idx){
-  lbCur={run,idx};
-  $('#lbImg').src=run.images[idx];
-  $('#lbPrompt').textContent=run.prompt;
-  const rp=run.revised?.[idx]; $('#lbRevisedWrap').style.display=rp?'':'none'; $('#lbRevised').textContent=rp||'';
-  const kv={Model:run.params.model, Mode:run.mode, ...Object.fromEntries(Object.entries(run.params).filter(([k])=>!['model','prompt','stream','n','response_format'].includes(k))), Time:new Date(run.time).toLocaleString(), 'Duration':run.ms?((run.ms/1000).toFixed(1)+'s'):''};
-  if(run.usage?.[idx]) kv.Tokens=`${run.usage[idx].input_tokens??'?'} in / ${run.usage[idx].output_tokens??'?'} out`;
-  $('#lbKv').innerHTML=Object.entries(kv).filter(([,v])=>v!==''&&v!==undefined).map(([k,v])=>`<div>${k}</div><div>${String(typeof v==='object'?JSON.stringify(v):v).replace(/</g,'&lt;')}</div>`).join('');
-  $('#lightbox').classList.add('open');
+/* ---------- Viewer: image detail, annotate, edit ---------- */
+const V={list:[],pos:-1,run:null,idx:0,objs:[],undo:[],redo:[],tool:'pen',color:'#ef4444',size:1,sel:null,refs:[],busy:false,W:1024,H:1024,cur:null,drag:null};
+const vImg=$('#vImg'), vDraw=$('#vDraw'), vMask=$('#vMask'), dctx=vDraw.getContext('2d'), mctx=vMask.getContext('2d');
+const SIZES=[0.55,1,1.9];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const viewerOpen=()=>$('#viewer').classList.contains('open');
+function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Could not load image'));i.src=src;});}
+function galleryItems(){return [...gallery.querySelectorAll('.card')].map(c=>c._item).filter(Boolean);}
+
+function openViewer(run,idx){
+  V.list=galleryItems(); V.pos=V.list.findIndex(it=>it.run===run&&it.idx===idx);
+  if(V.pos<0){V.list=[{run,idx}];V.pos=0;}
+  $('#viewer').classList.add('open'); showItem(run,idx);
 }
-$('#lbClose').onclick=()=>$('#lightbox').classList.remove('open');
-$('#lightbox').onclick=e=>{if(e.target.id==='lightbox')$('#lightbox').classList.remove('open');};
+function closeViewer(){cancelText(false);$('#viewer').classList.remove('open');}
+function showItem(run,idx){
+  cancelText(false);
+  V.run=run;V.idx=idx;V.objs=[];V.undo=[];V.redo=[];V.sel=null;
+  vImg.onload=()=>{V.W=vDraw.width=vMask.width=vImg.naturalWidth||1024;V.H=vDraw.height=vMask.height=vImg.naturalHeight||1024;render();};
+  vImg.src=run.images[idx];
+  renderInfo(); render();
+  $('#vPrev').style.visibility=V.pos>0?'visible':'hidden';
+  $('#vNext').style.visibility=V.pos<V.list.length-1?'visible':'hidden';
+}
+function step(d){const p=V.pos+d;if(p<0||p>=V.list.length||V.busy)return;V.pos=p;showItem(V.list[p].run,V.list[p].idx);}
+$('#vPrev').onclick=()=>step(-1); $('#vNext').onclick=()=>step(1); $('#vClose').onclick=closeViewer;
+
+const tok=n=>n==null?null:Number(n).toLocaleString()+'t';
+function renderInfo(){
+  const r=V.run,i=V.idx,u=r.usage?.[i]||{},d=u.input_tokens_details||{},p=r.params||{};
+  $('#vThumbs').innerHTML=(r.inputs||[]).filter(Boolean).map((s,k)=>`<img src="${s}" title="Input #${k+1}">`).join('');
+  $('#vPrompt').textContent=r.userPrompt||r.prompt;
+  const rp=r.revised?.[i]; $('#vRevised').textContent=rp?'Revised prompt: '+rp:''; $('#vRevised').style.display=rp?'':'none';
+  const rows=[['model',p.model],['quality',p.quality],['size',p.size||'auto'],['complexity',p.complexity],['format',p.output_format],['background',p.background],
+    ['mode',r.mode==='edit'?(r.hasMask?'edit + mask':'edit'):'generate'],
+    ['text input',tok(d.text_tokens??(d.image_tokens==null?u.input_tokens:null))],['image input',tok(d.image_tokens)],['output',tok(u.output_tokens)],
+    ['duration',r.ms?(r.ms/1000).toFixed(1)+'s':null],['created',new Date(r.time).toLocaleString()]];
+  $('#vKv').innerHTML=rows.filter(([,v])=>v!=null&&v!=='').map(([k,v])=>`<div>${k}:</div><div>${esc(v)}</div>`).join('');
+}
+
+/* drawing model: objs = [{type:'pen'|'mask', color, size, points:[[x,y]...]} | {type:'text', x,y,text,color,size}] in image pixels */
+function pt(e){const b=vDraw.getBoundingClientRect();return [(e.clientX-b.left)*V.W/b.width,(e.clientY-b.top)*V.H/b.height];}
+function snapshot(){V.undo.push(JSON.stringify(V.objs));V.redo=[];if(V.undo.length>200)V.undo.shift();}
+function brush(t){return Math.max(2,V.W/(t==='mask'?18:200))*SIZES[V.size];}
+function strokePath(ctx,o,color){
+  ctx.strokeStyle=color;ctx.lineWidth=o.size;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
+  o.points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+  if(o.points.length===1)ctx.lineTo(o.points[0][0]+0.1,o.points[0][1]);
+  ctx.stroke();
+}
+function textFont(o){return `600 ${o.size}px system-ui,-apple-system,"Segoe UI",sans-serif`;}
+function drawObjs(ctx,objs){
+  for(const o of objs){
+    if(o.type==='pen') strokePath(ctx,o,o.color);
+    else if(o.type==='text'){
+      ctx.font=textFont(o);ctx.textBaseline='top';ctx.lineJoin='round';
+      ctx.lineWidth=Math.max(2,o.size/5);ctx.strokeStyle='rgba(0,0,0,.6)';ctx.strokeText(o.text,o.x,o.y);
+      ctx.fillStyle=o.color;ctx.fillText(o.text,o.x,o.y);
+    }
+  }
+}
+function bbox(o){
+  if(o.type==='text'){dctx.font=textFont(o);return [o.x,o.y,dctx.measureText(o.text).width,o.size*1.2];}
+  const xs=o.points.map(p=>p[0]),ys=o.points.map(p=>p[1]),h=o.size/2;
+  return [Math.min(...xs)-h,Math.min(...ys)-h,Math.max(...xs)-Math.min(...xs)+o.size,Math.max(...ys)-Math.min(...ys)+o.size];
+}
+function hit(p){
+  const pad=V.W/100;
+  for(let i=V.objs.length-1;i>=0;i--){
+    const o=V.objs[i];
+    if(o.type==='text'){const [x,y,w,h]=bbox(o);if(p[0]>=x-pad&&p[0]<=x+w+pad&&p[1]>=y-pad&&p[1]<=y+h+pad)return o;}
+    else if(o.points.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<=o.size/2+pad))return o;
+  }
+  return null;
+}
+function moveObj(o,dx,dy){if(o.type==='text'){o.x+=dx;o.y+=dy;}else o.points.forEach(q=>{q[0]+=dx;q[1]+=dy;});}
+function render(){
+  dctx.clearRect(0,0,V.W,V.H); drawObjs(dctx,V.objs);
+  mctx.clearRect(0,0,V.W,V.H); V.objs.filter(o=>o.type==='mask').forEach(o=>strokePath(mctx,o,'#a855f7'));
+  if(V.sel&&V.objs.includes(V.sel)){
+    const [x,y,w,h]=bbox(V.sel),m=V.W/150;
+    dctx.save();dctx.setLineDash([V.W/90,V.W/140]);dctx.lineWidth=Math.max(1.5,V.W/450);dctx.strokeStyle='#fff';dctx.strokeRect(x-m,y-m,w+2*m,h+2*m);dctx.restore();
+  }
+  $('#vUndo').disabled=!V.undo.length; $('#vRedo').disabled=!V.redo.length;
+  const anno=V.objs.some(o=>o.type!=='mask'), mask=V.objs.some(o=>o.type==='mask');
+  const parts=[];
+  if(anno) parts.push('Your drawings & notes are sent with the image as instructions');
+  if(mask) parts.push('only the purple area will be regenerated');
+  if(V.refs.length) parts.push(`reference images #2–#${V.refs.length+1} attached`);
+  $('#vHint').textContent=parts.length?parts.join(' · '):'Draw, add notes or paint a mask on the image, then describe the edit. This image is #1.';
+}
+
+vDraw.addEventListener('pointerdown',e=>{
+  if(V.busy||e.button>0) return;
+  const p=pt(e);
+  if(V.tool==='text') return; // handled on click so the text box keeps focus
+  if(V.tool==='select'){
+    V.sel=hit(p);
+    if(V.sel){snapshot();V.drag={last:p,moved:false};vDraw.setPointerCapture(e.pointerId);}
+    render();return;
+  }
+  snapshot();
+  V.cur={type:V.tool==='mask'?'mask':'pen',color:V.color,size:brush(V.tool),points:[p]};
+  V.objs.push(V.cur); vDraw.setPointerCapture(e.pointerId); render();
+});
+vDraw.addEventListener('pointermove',e=>{
+  if(V.cur){V.cur.points.push(pt(e));render();}
+  else if(V.drag&&V.sel){const p=pt(e);moveObj(V.sel,p[0]-V.drag.last[0],p[1]-V.drag.last[1]);V.drag.last=p;V.drag.moved=true;render();}
+});
+function endPtr(){ if(V.drag&&!V.drag.moved) V.undo.pop(); V.cur=null;V.drag=null;render(); }
+vDraw.addEventListener('click',e=>{if(V.tool==='text'&&!V.busy)startText(pt(e));});
+vDraw.addEventListener('pointerup',endPtr); vDraw.addEventListener('pointercancel',endPtr);
+
+let txt=null;
+function startText(p){
+  cancelText(true);
+  const b=vDraw.getBoundingClientRect(), k=b.width/V.W, size=Math.max(14,V.W/26*SIZES[V.size]);
+  const inp=document.createElement('input'); inp.className='vtxt'; inp.placeholder='Type a note, Enter to place';
+  inp.style.left=(p[0]*k)+'px'; inp.style.top=(p[1]*k)+'px'; inp.style.color=V.color; inp.style.fontSize=Math.max(12,size*k)+'px';
+  $('#vImgWrap').appendChild(inp); txt={inp,p,size,color:V.color};
+  inp.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();cancelText(true);}else if(ev.key==='Escape')cancelText(false);});
+  inp.addEventListener('blur',()=>cancelText(true));
+  inp.focus(); setTimeout(()=>inp.focus(),0);
+}
+function cancelText(commit){
+  if(!txt) return; const t=txt; txt=null; const v=t.inp.value.trim(); t.inp.remove();
+  if(commit&&v){snapshot();V.objs.push({type:'text',x:t.p[0],y:t.p[1],text:v,color:t.color,size:t.size});render();}
+}
+
+function setTool(t){V.tool=t;vDraw.dataset.tool=t;document.querySelectorAll('#vTools [data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));if(t!=='select'){V.sel=null;render();}}
+function updSize(){const d=[6,10,15][V.size];$('#vSizeDot').style.width=$('#vSizeDot').style.height=d+'px';}
+function undo(){if(!V.undo.length)return;V.redo.push(JSON.stringify(V.objs));V.objs=JSON.parse(V.undo.pop());V.sel=null;render();}
+function redo(){if(!V.redo.length)return;V.undo.push(JSON.stringify(V.objs));V.objs=JSON.parse(V.redo.pop());V.sel=null;render();}
+$('#vTools').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.tool) setTool(b.dataset.tool);
+  else if(b.id==='vSize'){V.size=(V.size+1)%3;updSize();}
+  else if(b.id==='vClear'){if(V.objs.length){snapshot();V.objs=[];V.sel=null;render();}}
+  else if(b.id==='vUndo') undo();
+  else if(b.id==='vRedo') redo();
+});
+$('#vColor').addEventListener('input',e=>{
+  V.color=e.target.value; $('#vSwatch').style.background=V.color;
+  if(V.sel&&V.sel.type!=='mask'){snapshot();V.sel.color=V.color;render();}
+});
+updSize();
+
+/* reference images for the edit (#2, #3, ...) */
+function addVRefs(files){for(const f of files) if(f.type.startsWith('image/')) V.refs.push({blob:f,name:f.name||'reference.png',url:URL.createObjectURL(f)}); renderVRefs();}
+function renderVRefs(){
+  $('#vRefs').innerHTML=V.refs.map((r,i)=>`<div class="att"><img src="${r.url}"><span class="num">#${i+2}</span><button class="x" data-i="${i}">×</button></div>`).join('');
+  $('#vRefs').style.display=V.refs.length?'flex':'none'; render();
+}
+$('#vRefs').addEventListener('click',e=>{const i=e.target.dataset.i;if(i!=null){V.refs.splice(+i,1);renderVRefs();}});
+$('#vAttach').onclick=()=>$('#vFile').click();
+$('#vFile').onchange=e=>{addVRefs(e.target.files);e.target.value='';};
+const vP=$('#vPrompt2');
+vP.addEventListener('input',()=>{vP.style.height='auto';vP.style.height=Math.min(140,vP.scrollHeight)+'px';$('#vSend').classList.toggle('ready',!!vP.value.trim());});
+vP.addEventListener('paste',e=>{const fs=[...e.clipboardData.files];if(fs.length){e.preventDefault();addVRefs(fs);}});
+vP.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendEdit();}});
+$('#vSend').onclick=sendEdit;
+const stage=$('.vstage');
+stage.addEventListener('dragover',e=>e.preventDefault());
+stage.addEventListener('drop',e=>{e.preventDefault();addVRefs(e.dataTransfer.files);});
+renderVRefs();
+
+/* export helpers */
+async function toPngBlob(src,objs){
+  const img=await loadImg(src), c=document.createElement('canvas');
+  c.width=img.naturalWidth||1024; c.height=img.naturalHeight||1024;
+  const x=c.getContext('2d'); x.drawImage(img,0,0,c.width,c.height);
+  if(objs&&objs.length){x.save();x.scale(c.width/V.W,c.height/V.H);drawObjs(x,objs);x.restore();}
+  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('Could not encode image')),'image/png'));
+}
+async function maskBlob(){
+  const ms=V.objs.filter(o=>o.type==='mask'); if(!ms.length) return null;
+  const c=document.createElement('canvas'); c.width=V.W; c.height=V.H;
+  const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,V.W,V.H);
+  x.globalCompositeOperation='destination-out'; ms.forEach(o=>strokePath(x,o,'#000'));
+  return new Promise(ok=>c.toBlob(ok,'image/png'));
+}
+
+const ANNOT_NOTE='\n\n[Image #1 contains hand-drawn annotations (colored strokes and text notes) that show where and what to change. Apply them, and remove every annotation mark from the final image.]';
+async function sendEdit(){
+  if(V.busy) return;
+  const text=vP.value.trim();
+  if(!text) return toast('Describe the edit first');
+  if(!keyEl.value.trim()) return toast('Enter your OpenAI API key first');
+  cancelText(true);
+  let params; try{params=buildParams(text);}catch(e){return toast(e.message);}
+  const anno=V.objs.filter(o=>o.type!=='mask');
+  if(anno.length) params.prompt=text+ANNOT_NOTE;
+  V.busy=true; $('#vBusy').classList.add('on'); $('#vPartial').removeAttribute('src');
+  try{
+    const base=await toPngBlob(V.run.images[V.idx], anno);
+    const mask=await maskBlob();
+    const images=[{blob:base,name:'image_1.png'},...V.refs.map(r=>({blob:r.blob,name:r.name}))];
+    const thumbs=await Promise.all(images.map(a=>thumb(a.blob)));
+    const {run,results}=await runJob({params,mode:'edit',inputs:{images,mask:mask?{blob:mask,name:'mask.png'}:null},n:1,thumbs,userPrompt:text,
+      onPartial:src=>{$('#vPartial').src=src;}});
+    if(run.images.length){
+      vP.value=''; vP.dispatchEvent(new Event('input')); V.refs=[]; renderVRefs();
+      if(viewerOpen()){V.list=galleryItems();V.pos=V.list.findIndex(it=>it.run===run);showItem(run,0);}
+    } else toast('Edit failed: '+(results[0]?.reason?.message||'unknown error'),8000);
+  }catch(e){toast(e.message,6000);}
+  finally{V.busy=false;$('#vBusy').classList.remove('on');}
+}
+
+/* side actions */
+$('#vDl').onclick=()=>download(V.run,V.idx);
+$('#vCopy').onclick=async()=>{
+  try{const b=await toPngBlob(V.run.images[V.idx]);await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);toast('Image copied to clipboard');}
+  catch(e){toast('Copy failed: '+e.message);}
+};
+$('#vUse').onclick=()=>useAsInput(V.run.images[V.idx]);
+$('#vCopyP').onclick=()=>{navigator.clipboard.writeText(V.run.userPrompt||V.run.prompt);toast('Prompt copied');};
+$('#vReuse').onclick=()=>{promptEl.value=V.run.userPrompt||V.run.prompt;promptEl.dispatchEvent(new Event('input'));if(V.run.ui)loadSettings(V.run.ui);closeViewer();toast('Prompt & settings restored');};
+
+/* code snippets */
+const PY_KW=new Set(['model','prompt','n','size','quality','background','moderation','output_format','output_compression','style','response_format','input_fidelity','user']);
+const shq=s=>"'"+String(s).replace(/'/g,"'\\''")+"'";
+const pyv=v=>typeof v==='boolean'?(v?'True':'False'):JSON.stringify(v);
+function codeSnippets(run){
+  const p={...run.params}; delete p.stream; delete p.partial_images;
+  const edit=run.mode==='edit', nImg=Math.max(1,(run.inputs||[]).length);
+  const files=Array.from({length:nImg},(_,i)=>`image_${i+1}.png`), ext=p.output_format||'png', base=apiBase();
+  const curl = edit
+    ? `curl ${base}/images/edits \\\n  -H "Authorization: Bearer $OPENAI_API_KEY" \\\n`
+      + files.map(f=>`  -F "image[]=@${f}" \\\n`).join('') + (run.hasMask?`  -F "mask=@mask.png" \\\n`:'')
+      + Object.entries(p).map(([k,v])=>`  -F ${shq(k+'='+(typeof v==='object'?JSON.stringify(v):v))}`).join(' \\\n')
+      + ` \\\n  | jq -r '.data[0].b64_json' | base64 --decode > output.${ext}`
+    : `curl ${base}/images/generations \\\n  -H "Authorization: Bearer $OPENAI_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d ${shq(JSON.stringify(p,null,2))} \\\n  | jq -r '.data[0].b64_json' | base64 --decode > output.${ext}`;
+  const kw=Object.entries(p).filter(([k])=>PY_KW.has(k)), extra=Object.entries(p).filter(([k])=>!PY_KW.has(k));
+  const pyArgs=[...kw.map(([k,v])=>`    ${k}=${pyv(v)},`)];
+  if(edit){pyArgs.splice(1,0,`    image=[${files.map(f=>`open("${f}", "rb")`).join(', ')}],`);if(run.hasMask)pyArgs.splice(2,0,`    mask=open("mask.png", "rb"),`);}
+  if(extra.length) pyArgs.push(`    extra_body=${JSON.stringify(Object.fromEntries(extra))},`);
+  const py=`import base64\nfrom openai import OpenAI\n\nclient = OpenAI()  # uses OPENAI_API_KEY\n\nresult = client.images.${edit?'edit':'generate'}(\n${pyArgs.join('\n')}\n)\n\nwith open("output.${ext}", "wb") as f:\n    f.write(base64.b64decode(result.data[0].b64_json))\n`;
+  const jsBody=JSON.stringify(p,null,2).replace(/\n/g,'\n  ');
+  const js = edit
+    ? `import fs from "fs";\nimport OpenAI, { toFile } from "openai";\n\nconst client = new OpenAI(); // uses OPENAI_API_KEY\nconst files = ${JSON.stringify(files)};\n\nconst result = await client.images.edit({\n  ...${jsBody},\n  image: await Promise.all(files.map(f => toFile(fs.createReadStream(f), null, { type: "image/png" }))),${run.hasMask?`\n  mask: await toFile(fs.createReadStream("mask.png"), null, { type: "image/png" }),`:''}\n});\n\nfs.writeFileSync("output.${ext}", Buffer.from(result.data[0].b64_json, "base64"));\n`
+    : `import fs from "fs";\nimport OpenAI from "openai";\n\nconst client = new OpenAI(); // uses OPENAI_API_KEY\n\nconst result = await client.images.generate(${jsBody});\n\nfs.writeFileSync("output.${ext}", Buffer.from(result.data[0].b64_json, "base64"));\n`;
+  return {curl, python:py, js};
+}
+let codeLang='curl', codeCache=null;
+function showCode(){$('#codePre').textContent=codeCache[codeLang];document.querySelectorAll('#codeTabs button').forEach(b=>b.classList.toggle('on',b.dataset.l===codeLang));}
+$('#vCode').onclick=()=>{codeCache=codeSnippets(V.run);showCode();$('#codeModal').classList.add('open');};
+$('#codeTabs').onclick=e=>{const l=e.target.dataset.l;if(l){codeLang=l;showCode();}};
+$('#codeCopy').onclick=()=>{navigator.clipboard.writeText(codeCache[codeLang]);toast('Code copied');};
+$('#codeClose').onclick=()=>$('#codeModal').classList.remove('open');
+$('#codeModal').onclick=e=>{if(e.target.id==='codeModal')$('#codeModal').classList.remove('open');};
 $('#tplModal').onclick=e=>{if(e.target.id==='tplModal')$('#tplModal').classList.remove('open');};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#lightbox').classList.remove('open');$('#tplModal').classList.remove('open');$('#drawer').classList.remove('open');}});
-$('#lbDl').onclick=()=>download(lbCur.run,lbCur.idx);
-$('#lbEdit').onclick=()=>useAsInput(lbCur.run.images[lbCur.idx]);
-$('#lbCopy').onclick=()=>{navigator.clipboard.writeText(lbCur.run.prompt);toast('Prompt copied');};
-$('#lbReuse').onclick=()=>{promptEl.value=lbCur.run.prompt;promptEl.dispatchEvent(new Event('input'));if(lbCur.run.ui)loadSettings(lbCur.run.ui);$('#lightbox').classList.remove('open');toast('Prompt & settings restored');};
+
+/* keyboard */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if($('#codeModal').classList.contains('open')) return $('#codeModal').classList.remove('open');
+    if(viewerOpen()) return closeViewer();
+    $('#tplModal').classList.remove('open'); $('#drawer').classList.remove('open'); return;
+  }
+  if(!viewerOpen()||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  const k=e.key.toLowerCase(), mod=e.ctrlKey||e.metaKey;
+  if(mod&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();}
+  else if(mod&&k==='y'){e.preventDefault();redo();}
+  else if(e.key==='ArrowLeft') step(-1);
+  else if(e.key==='ArrowRight') step(1);
+  else if((e.key==='Delete'||e.key==='Backspace')&&V.sel){snapshot();V.objs=V.objs.filter(o=>o!==V.sel);V.sel=null;render();}
+  else if(!mod){const t={v:'select',p:'pen',t:'text',m:'mask'}[k]; if(t) setTool(t);}
+});
 
 /* ---------- History drawer ---------- */
 async function renderHistory(){
@@ -516,9 +860,9 @@ function headers(json){
   if(json) h['Content-Type']='application/json';
   return h;
 }
-function buildParams(){
+function buildParams(promptOverride){
   const s=getSettings(), f=family(modelName());
-  const p={model:modelName(), prompt:promptEl.value.trim()};
+  const p={model:modelName(), prompt:(promptOverride??promptEl.value).trim()};
   const size = s.size==='custom' ? s.customSize.trim() : s.size;
   if(size) p.size=size;
   if(f==='gpt'){
@@ -545,7 +889,7 @@ async function apiError(res){
   return new Error(msg);
 }
 // One request producing one image. onPartial(b64) for streaming previews.
-async function requestOne(params, mode, onPartial){
+async function requestOne(params, mode, inputs, onPartial){
   const url=apiBase()+(mode==='edit'?'/images/edits':'/images/generations');
   let res;
   if(mode==='edit'){
@@ -556,7 +900,7 @@ async function requestOne(params, mode, onPartial){
       fd.append(k, typeof v==='object'?JSON.stringify(v):String(v));
     }
     if(params.input_fidelity===undefined && $('#fidelity').value) fd.append('input_fidelity',$('#fidelity').value);
-    const imgs=attachments.filter(a=>!a.mask), mask=attachments.find(a=>a.mask);
+    const imgs=inputs?.images||[], mask=inputs?.mask;
     if(!imgs.length) throw new Error('Edit mode needs at least one non-mask image');
     if(f==='gpt') imgs.forEach(a=>fd.append('image[]',a.blob,a.name));
     else fd.append('image',imgs[0].blob,imgs[0].name);
@@ -591,24 +935,29 @@ async function requestOne(params, mode, onPartial){
 }
 
 let totalIn=0,totalOut=0;
-async function generate(){
-  if(!keyEl.value.trim()){ $('#secKey').classList.remove('collapsed'); keyEl.focus(); return toast('Enter your OpenAI API key first'); }
-  if(!promptEl.value.trim()) return toast('Write a prompt first');
-  let params; try{params=buildParams();}catch(e){return toast(e.message);}
-  const mode = attachments.some(a=>!a.mask) ? 'edit' : 'generate';
-  const n=+$('#count').value, fmt=params.output_format||'png', mime='image/'+(fmt==='svg'?'svg+xml':fmt);
-  const ui=getSettings();
-  const run={id:crypto.randomUUID(), time:Date.now(), prompt:params.prompt, params:{...params}, ui, mode, images:[], revised:[], usage:[]};
+async function thumb(blob){
+  try{const url=URL.createObjectURL(blob);const img=await loadImg(url);
+    const k=160/Math.max(img.naturalWidth||160,img.naturalHeight||160),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round((img.naturalWidth||160)*k));c.height=Math.max(1,Math.round((img.naturalHeight||160)*k));
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);return c.toDataURL('image/jpeg',.82);}catch{return '';}
+}
+// Runs n parallel requests, shows cards in the gallery, saves to history. Returns {run, results, fails}.
+async function runJob({params, mode, inputs, n=1, thumbs=[], userPrompt, onPartial}){
+  const fmt=params.output_format||'png', mime='image/'+(fmt==='svg'?'svg+xml':fmt);
+  const run={id:crypto.randomUUID(), time:Date.now(), prompt:params.prompt, userPrompt:userPrompt||params.prompt, params:{...params}, ui:getSettings(), mode,
+    inputs:thumbs, hasMask:!!inputs?.mask, images:[], revised:[], usage:[]};
   const t0=performance.now();
   const cards=Array.from({length:n},()=>makeCard());
   const results=await Promise.allSettled(cards.map(async card=>{
-    const r=await requestOne(params, mode, (b64,idx)=>{
-      const img=card.querySelector('img'); img.src=`data:${mime};base64,${b64}`; img.style.display='block';
+    const r=await requestOne(params, mode, inputs, (b64,idx)=>{
+      const src=`data:${mime};base64,${b64}`;
+      const img=card.querySelector('img'); img.src=src; img.style.display='block';
       card.style.aspectRatio='auto'; card.querySelector('.status').textContent=`Preview ${(idx??0)+1}/${params.partial_images}…`;
+      onPartial?.(src,idx);
     });
     let src = r.b64 ? `data:${mime};base64,${r.b64}` : r.url;
     if(!r.b64 && r.url){ try{ const b=await (await fetch(r.url)).blob(); src=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b);}); }catch{} }
-    return {src, revised:r.revised, usage:r.usage, card};
+    return {src, revised:r.revised, usage:r.usage};
   }));
   run.ms=performance.now()-t0;
   results.forEach((r,i)=>{
@@ -620,7 +969,18 @@ async function generate(){
   });
   if(totalIn||totalOut) $('#usageLine').textContent=`Session usage: ${totalIn.toLocaleString()} input · ${totalOut.toLocaleString()} output tokens`;
   if(run.images.length){ try{await saveRun(run);}catch(e){console.warn('history save failed',e);} }
-  const fails=results.filter(r=>r.status==='rejected').length;
+  return {run, results, fails:results.filter(r=>r.status==='rejected').length};
+}
+async function generate(){
+  if(!keyEl.value.trim()){ $('#secKey').classList.remove('collapsed'); keyEl.focus(); return toast('Enter your OpenAI API key first'); }
+  if(!promptEl.value.trim()) return toast('Write a prompt first');
+  let params; try{params=buildParams();}catch(e){return toast(e.message);}
+  const imgs=attachments.filter(a=>!a.mask), mask=attachments.find(a=>a.mask);
+  const mode=imgs.length?'edit':'generate';
+  const inputs={images:imgs.map(a=>({blob:a.blob,name:a.name})), mask:mask?{blob:mask.blob,name:mask.name}:null};
+  const thumbs=await Promise.all(imgs.map(a=>thumb(a.blob)));
+  const n=+$('#count').value;
+  const {results,fails}=await runJob({params, mode, inputs, n, thumbs});
   if(fails) toast(`${fails} of ${n} request(s) failed: ${results.find(r=>r.status==='rejected').reason?.message}`,6000);
 }
 </script>
