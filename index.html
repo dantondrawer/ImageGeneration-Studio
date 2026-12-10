@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ImageGeneration Studio</title>
+<style>
+:root{
+  --bg:#1a1a1a; --panel:#212121; --panel2:#262626; --line:#333; --line2:#3d3d3d;
+  --text:#ececec; --muted:#9b9b9b; --accent:#8b5cf6; --accent2:#a78bfa; --danger:#ef4444; --ok:#22c55e;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-columns:400px 1fr;grid-template-rows:56px 1fr;height:100vh}
+header{grid-column:1/3;display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid var(--line);background:var(--bg)}
+header h1{font-size:18px;font-weight:600;margin:0;flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid transparent;border-radius:8px;padding:6px 12px;font-weight:500}
+.btn:hover{background:#2a2a2a}
+.btn.outline{border-color:var(--line2)}
+.btn.primary{background:var(--text);color:#111}
+.btn.primary:hover{background:#fff}
+.btn.danger{color:var(--danger)}
+.btn svg{width:16px;height:16px}
+aside{border-right:1px solid var(--line);overflow-y:auto;background:var(--panel)}
+.sec{border-bottom:1px solid var(--line);padding:16px 24px}
+.sec-h{display:flex;justify-content:space-between;align-items:center;font-weight:600;cursor:pointer;user-select:none}
+.sec-h .chev{transition:transform .15s;color:var(--muted)}
+.sec.collapsed .chev{transform:rotate(180deg)}
+.sec.collapsed .sec-b{display:none}
+.sec-b{margin-top:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0}
+.row label{color:#cfcfcf;display:flex;align-items:center;gap:5px}
+.row .ctl{width:200px}
+select,input[type=text],input[type=password],input[type=number]{width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:6px 10px;outline:none}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23aaa' stroke-width='1.6'%3E%3Cpath d='M3 4.5 6 1.5l3 3M3 7.5l3 3 3-3'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+select:focus,input:focus,textarea:focus{border-color:#666}
+.tip{display:inline-flex;width:14px;height:14px;border:1px solid var(--muted);border-radius:50%;font-size:10px;align-items:center;justify-content:center;color:var(--muted);cursor:help}
+.promptbox{border:1px solid var(--line2);border-radius:16px;background:var(--bg);padding:12px 14px 10px}
+.promptbox.drag{border-color:var(--accent)}
+.promptbox textarea{width:100%;min-height:150px;resize:vertical;background:transparent;border:0;outline:none}
+.promptbox .bar{display:flex;align-items:center;justify-content:space-between}
+.iconbtn{width:32px;height:32px;border-radius:50%;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;color:#bbb}
+.iconbtn:hover{background:#2c2c2c}
+.send{background:#3a3a3a;color:#888}
+.send.ready{background:var(--text);color:#111}
+.attachments{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.att{position:relative;width:56px;height:56px;border-radius:8px;overflow:hidden;border:1px solid var(--line2)}
+.att img{width:100%;height:100%;object-fit:cover}
+.att .x{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:#000a;border:0;color:#fff;font-size:12px;line-height:18px;padding:0}
+.att .tag{position:absolute;bottom:0;left:0;right:0;background:#000b;font-size:9px;text-align:center;cursor:pointer}
+.att .tag.mask{background:var(--accent)}
+.full{width:100%;justify-content:center;margin-top:12px}
+input[type=range]{flex:1;accent-color:#ddd}
+.hint{color:var(--muted);font-size:12px;margin-top:6px}
+textarea.json{width:100%;min-height:70px;background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:8px;font:12px ui-monospace,Consolas,monospace;outline:none}
+main{overflow-y:auto;position:relative}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px;align-content:start;min-height:100%;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:306px 306px}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);pointer-events:none;gap:8px}
+.card{position:relative;background:var(--panel);overflow:hidden;cursor:zoom-in;align-self:start}
+.card img{display:block;width:100%;height:auto}
+.card.loading{aspect-ratio:1;cursor:default}
+.card.loading::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#222 30%,#2e2e2e 50%,#222 70%);background-size:200% 100%;animation:sh 1.4s infinite}
+.card.loading img{position:relative;filter:blur(6px);opacity:.85}
+.card .status{position:absolute;left:10px;bottom:10px;background:#000a;padding:3px 9px;border-radius:20px;font-size:12px;z-index:2}
+.card.err{aspect-ratio:1;cursor:default;display:flex;align-items:center;justify-content:center;padding:20px;color:#fca5a5;font-size:13px;text-align:center;background:#2a1515}
+.card .acts{position:absolute;top:8px;right:8px;display:flex;gap:4px;opacity:0;transition:opacity .15s;z-index:3}
+.card:hover .acts{opacity:1}
+.card .acts button{background:#000b;border:0;border-radius:8px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;color:#fff}
+.card .acts button:hover{background:#000}
+.card .acts svg{width:15px;height:15px}
+@keyframes sh{to{background-position:-200% 0}}
+.drawer{position:fixed;top:56px;right:0;bottom:0;width:380px;background:var(--panel);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .2s;z-index:20;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer .dh{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);font-weight:600}
+.drawer .db{overflow-y:auto;flex:1;padding:10px}
+.hitem{display:flex;gap:10px;padding:10px;border-radius:10px;cursor:pointer}
+.hitem:hover{background:#2a2a2a}
+.hitem .thumbs{display:flex;gap:2px;flex-shrink:0}
+.hitem img{width:52px;height:52px;object-fit:cover;border-radius:6px}
+.hitem .meta{min-width:0;flex:1}
+.hitem .p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hitem .d{color:var(--muted);font-size:12px}
+.modal{position:fixed;inset:0;background:#000d;z-index:50;display:none;align-items:center;justify-content:center;padding:30px}
+.modal.open{display:flex}
+.lb{display:flex;gap:0;max-width:1400px;width:100%;max-height:100%;background:var(--panel);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.lb .imgwrap{flex:1;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#1c1c1c 0 25%,#232323 0 50%) 0 0/20px 20px;min-width:0}
+.lb .imgwrap img{max-width:100%;max-height:calc(100vh - 60px);display:block}
+.lb .info{width:340px;padding:20px;overflow-y:auto;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.lb .info h3{margin:0;font-size:13px;color:var(--muted);font-weight:500}
+.lb .info .ptxt{white-space:pre-wrap;word-break:break-word}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px}
+.kv div:nth-child(odd){color:var(--muted)}
+.lb .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.tpl{max-width:760px;width:100%;background:var(--panel);border-radius:14px;border:1px solid var(--line);max-height:100%;overflow:auto}
+.tpl .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:16px}
+.tpl .t{border:1px solid var(--line2);border-radius:10px;padding:12px;cursor:pointer}
+.tpl .t:hover{border-color:#777;background:#2a2a2a}
+.tpl .t b{display:block;margin-bottom:4px}
+.tpl .t span{color:var(--muted);font-size:12px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#333;padding:10px 16px;border-radius:10px;z-index:100;display:none;max-width:600px}
+.keyok{color:var(--ok);font-size:12px}
+.keyno{color:#f59e0b;font-size:12px}
+@media (max-width:820px){.app{grid-template-columns:1fr;grid-template-rows:56px auto auto;height:auto}header{grid-column:1}aside{border-right:0}main{min-height:60vh}.lb{flex-direction:column}.lb .info{width:auto}}
+.costline{color:var(--muted);font-size:12px;padding:6px 24px 16px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Images</h1>
+    <a class="btn outline" href="https://platform.openai.com/docs/guides/image-generation" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></svg>Docs</a>
+    <button class="btn" id="clearBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m14 4 6 6-8 8H6v-6z"/><path d="M3 21h8"/></svg>Clear</button>
+    <button class="btn" id="histBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>History</button>
+  </header>
+
+  <aside>
+    <!-- API key -->
+    <div class="sec" id="secKey">
+      <div class="sec-h">API key <span id="keyState"></span><span class="chev">⌃</span></div>
+      <div class="sec-b">
+        <input type="password" id="apiKey" placeholder="sk-..." autocomplete="off">
+        <div class="row" style="margin-top:8px">
+          <label><input type="checkbox" id="rememberKey" checked> Remember on this browser</label>
+          <button class="btn outline" id="showKey" style="padding:3px 10px">Show</button>
+        </div>
+        <input type="text" id="orgId" placeholder="Organization ID (optional)" style="margin-top:4px">
+        <input type="text" id="baseUrl" placeholder="Base URL (default https://api.openai.com/v1)" style="margin-top:8px">
+        <div class="hint">The key is only stored in this browser (localStorage) and is sent directly to the API.</div>
+      </div>
+    </div>
+
+    <!-- Prompt -->
+    <div class="sec" id="secPrompt">
+      <div class="sec-h">Prompt <span class="chev">⌃</span></div>
+      <div class="sec-b">
+        <div class="promptbox" id="promptBox">
+          <div class="attachments" id="attachments"></div>
+          <textarea id="prompt" placeholder="Describe what you want to see..."></textarea>
+          <div class="bar">
+            <button class="iconbtn" id="attachBtn" title="Attach reference images (edit mode)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
+            </button>
+            <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" multiple hidden>
+            <button class="iconbtn send" id="sendBtn" title="Generate (Ctrl+Enter)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+            </button>
+          </div>
+        </div>
+        <button class="btn outline full" id="tplBtn">Templates</button>
+      </div>
+    </div>
+
+    <!-- Model -->
+    <div class="sec">
+      <div class="sec-h">Model <span class="chev">⌃</span></div>
+      <div class="sec-b">
+        <div class="row"><label>Model</label>
+          <div class="ctl" style="display:flex;gap:6px;align-items:center"><select id="model"></select>
+            <button class="iconbtn" id="refreshModels" title="Load image models from your account" style="flex-shrink:0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button></div>
+        </div>
+        <div class="row" id="customModelRow" style="display:none"><label>Model name</label>
+          <div class="ctl"><input type="text" id="modelCustom" placeholder="e.g. gpt-image-2"></div></div>
+        <label class="hint" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="allModels"> Show all models (not only image models)</label>
+        <div class="hint" id="modelHint">Press ↻ to load the models your key has access to.</div>
+      </div>
+    </div>
+
+    <!-- Image settings -->
+    <div class="sec">
+      <div class="sec-h">Image settings <span class="chev">⌃</span></div>
+      <div class="sec-b">
+        <div class="row"><label>Size &amp; orientation</label>
+          <div class="ctl"><select id="size"></select></div></div>
+        <div class="row" id="customSizeRow" style="display:none"><label>Custom size</label>
+          <div class="ctl"><input type="text" id="customSize" placeholder="e.g. 2048x1152"></div></div>
+        <div class="row"><label>Quality</label>
+          <div class="ctl"><select id="quality"></select></div></div>
+        <div class="row" id="styleRow"><label>Style</label>
+          <div class="ctl"><select id="style"><option value="vivid">Vivid</option><option value="natural">Natural</option></select></div></div>
+        <div class="row gpt"><label>Complexity <span class="tip" title="Newer models: how much detail/complexity to put into the image. Default = not sent.">i</span></label>
+          <div class="ctl"><select id="complexity"><option value="">Default</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div></div>
+        <div class="row" id="fidelityRow"><label>Input fidelity <span class="tip" title="Edit mode only: how closely the result keeps faces/details of reference images">i</span></label>
+          <div class="ctl"><select id="fidelity"><option value="">Default</option><option value="low">Low</option><option value="high">High</option></select></div></div>
+        <div class="row"><label>Number of images</label>
+          <div class="ctl" style="display:flex;align-items:center;gap:10px"><input type="range" id="count" min="1" max="10" value="1"><span id="countVal" style="width:18px;text-align:right">1</span></div></div>
+      </div>
+    </div>
+
+    <!-- Advanced -->
+    <div class="sec" id="secAdv">
+      <div class="sec-h">Advanced <span class="chev">⌃</span></div>
+      <div class="sec-b">
+        <div class="row gpt"><label>Output format</label>
+          <div class="ctl"><select id="format"><option value="png">PNG</option><option value="jpeg">JPEG</option><option value="webp">WebP</option><option value="svg">SVG</option><option value="gif">GIF</option></select></div></div>
+        <div class="row gpt" id="compRow"><label>Compression</label>
+          <div class="ctl" style="display:flex;align-items:center;gap:10px"><input type="range" id="compression" min="0" max="100" value="100"><span id="compVal" style="width:30px;text-align:right">100</span></div></div>
+        <div class="row gpt"><label>Background</label>
+          <div class="ctl"><select id="background"><option value="auto">Auto</option><option value="transparent">Transparent</option><option value="opaque">Opaque</option></select></div></div>
+        <div class="row gpt"><label>Moderation</label>
+          <div class="ctl"><select id="moderation"><option value="auto">Auto</option><option value="low">Low</option></select></div></div>
+        <div class="row gpt"><label>Partial images <span class="tip" title="Stream 1–3 low-res previews while the image is generated">i</span></label>
+          <div class="ctl"><select id="partial"><option value="0">None</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div></div>
+        <div style="margin-top:12px">
+          <label style="color:#cfcfcf">Extra parameters (JSON) <span class="tip" title="Merged into the request body. Use it for new parameters (e.g. for newer models) not in this panel.">i</span></label>
+          <textarea class="json" id="extra" placeholder='{"user": "me"}' style="margin-top:6px"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="costline" id="usageLine"></div>
+  </aside>
+
+  <main id="main">
+    <div class="gallery" id="gallery"></div>
+    <div class="empty" id="empty">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+      <div>Your generated images will appear here</div>
+    </div>
+  </main>
+</div>
+
+<div class="drawer" id="drawer">
+  <div class="dh">History <span><button class="btn danger" id="histClear">Delete all</button><button class="btn" id="histClose">✕</button></span></div>
+  <div class="db" id="histList"></div>
+</div>
+
+<div class="modal" id="lightbox">
+  <div class="lb">
+    <div class="imgwrap"><img id="lbImg" alt=""></div>
+    <div class="info">
+      <div style="display:flex;justify-content:space-between;align-items:center"><h3>Prompt</h3><button class="btn" id="lbClose">✕</button></div>
+      <div class="ptxt" id="lbPrompt"></div>
+      <div id="lbRevisedWrap"><h3>Revised prompt</h3><div class="ptxt" id="lbRevised"></div></div>
+      <h3>Settings</h3>
+      <div class="kv" id="lbKv"></div>
+      <div class="btns">
+        <button class="btn primary" id="lbDl">Download</button>
+        <button class="btn outline" id="lbEdit">Edit this image</button>
+        <button class="btn outline" id="lbReuse">Reuse settings</button>
+        <button class="btn outline" id="lbCopy">Copy prompt</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="tplModal">
+  <div class="tpl">
+    <div class="dh" style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);font-weight:600">Templates <button class="btn" id="tplClose">✕</button></div>
+    <div class="grid" id="tplGrid"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const LS = 'imgstudio:';
+
+/* ---------- Toast ---------- */
+let toastT;
+function toast(msg, ms=3500){const t=$('#toast');t.textContent=msg;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',ms);}
+
+/* ---------- IndexedDB (history) ---------- */
+const db = new Promise((res, rej) => {
+  const r = indexedDB.open('image-studio', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('runs', {keyPath:'id'});
+  r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+});
+async function store(mode){return (await db).transaction('runs', mode).objectStore('runs');}
+const reqP = r => new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
+async function saveRun(run){return reqP((await store('readwrite')).put(run));}
+async function allRuns(){return (await reqP((await store('readonly')).getAll())).sort((a,b)=>b.time-a.time);}
+async function deleteRun(id){return reqP((await store('readwrite')).delete(id));}
+async function clearRuns(){return reqP((await store('readwrite')).clear());}
+
+/* ---------- Collapsible sections ---------- */
+document.querySelectorAll('.sec-h').forEach(h => h.onclick = e => { if(e.target.closest('button,input')) return; h.parentElement.classList.toggle('collapsed'); });
+
+/* ---------- API key ---------- */
+const keyEl = $('#apiKey');
+keyEl.value = localStorage.getItem(LS+'key') || '';
+$('#orgId').value = localStorage.getItem(LS+'org') || '';
+$('#baseUrl').value = localStorage.getItem(LS+'base') || '';
+$('#rememberKey').checked = localStorage.getItem(LS+'remember') !== '0';
+function persistKey(){
+  const rem = $('#rememberKey').checked;
+  localStorage.setItem(LS+'remember', rem?'1':'0');
+  if(rem) localStorage.setItem(LS+'key', keyEl.value.trim()); else localStorage.removeItem(LS+'key');
+  localStorage.setItem(LS+'org', $('#orgId').value.trim());
+  localStorage.setItem(LS+'base', $('#baseUrl').value.trim());
+  $('#keyState').innerHTML = keyEl.value.trim() ? '<span class="keyok">● set</span>' : '<span class="keyno">● missing</span>';
+}
+['input','change'].forEach(ev=>{keyEl.addEventListener(ev,persistKey);$('#rememberKey').addEventListener(ev,persistKey);$('#orgId').addEventListener(ev,persistKey);$('#baseUrl').addEventListener(ev,persistKey);});
+$('#showKey').onclick = () => { const p = keyEl.type==='password'; keyEl.type = p?'text':'password'; $('#showKey').textContent = p?'Hide':'Show'; };
+persistKey();
+if(keyEl.value.trim()) $('#secKey').classList.add('collapsed');
+const apiBase = () => ($('#baseUrl').value.trim() || 'https://api.openai.com/v1').replace(/\/+$/,'');
+
+/* ---------- Model list ---------- */
+const BUILTIN_MODELS=['gpt-image-2.6-sunburst','gpt-image-2.6-flare','gpt-image-2.5-sunburst','gpt-image-2.5-sunburst-2026-09-08','gpt-image-2.5-flare','gpt-image-2.5-flare-2026-09-08','gpt-image-2','gpt-image-2-2026-04-21','gpt-image-1.5','gpt-image-1','gpt-image-1-mini','chatgpt-image-latest','dall-e-3','dall-e-2'];
+const isImageModel=id=>/image|dall-e/i.test(id);
+let accountModels=JSON.parse(localStorage.getItem(LS+'models')||'[]');
+function renderModels(keep){
+  const sel=$('#model'), prev=keep??sel.value;
+  const acc=accountModels.filter(m=>$('#allModels').checked||isImageModel(m));
+  const builtin=BUILTIN_MODELS.filter(m=>!acc.includes(m));
+  const opt=m=>`<option value="${m}">${m}</option>`;
+  sel.innerHTML=(acc.length?`<optgroup label="From your account (${acc.length})">${acc.map(opt).join('')}</optgroup>`:'')
+    +`<optgroup label="${acc.length?'Other known models':'Known models'}">${builtin.map(opt).join('')}</optgroup>`
+    +`<option value="__custom">Custom…</option>`;
+  if(prev && prev!=='__custom' && ![...sel.options].some(o=>o.value===prev)) sel.insertAdjacentHTML('afterbegin',opt(prev));
+  sel.value = prev || (acc.includes('gpt-image-2.6-sunburst')?'gpt-image-2.6-sunburst':sel.options[0].value);
+  $('#customModelRow').style.display = sel.value==='__custom'?'':'none';
+}
+function modelName(){return $('#model').value==='__custom' ? $('#modelCustom').value.trim() : $('#model').value;}
+async function loadModels(silent){
+  if(!keyEl.value.trim()){ if(!silent) toast('Enter your API key first'); return; }
+  $('#modelHint').textContent='Loading models…';
+  try{
+    const res=await fetch(apiBase()+'/models',{headers:headers(false)});
+    if(!res.ok) throw await apiError(res);
+    const j=await res.json();
+    accountModels=(j.data||[]).map(m=>m.id).sort((a,b)=>b.localeCompare(a,undefined,{numeric:true}));
+    localStorage.setItem(LS+'models',JSON.stringify(accountModels));
+    renderModels();
+    const n=accountModels.filter(isImageModel).length;
+    $('#modelHint').textContent=`Loaded ${accountModels.length} models (${n} image models) from your account.`;
+  }catch(e){ $('#modelHint').textContent='Could not load models: '+e.message; }
+}
+$('#refreshModels').onclick=()=>loadModels(false);
+$('#allModels').onchange=()=>renderModels();
+renderModels(JSON.parse(localStorage.getItem(LS+'settings')||'{}').model||'gpt-image-2.6-sunburst');
+if(accountModels.length) $('#modelHint').textContent=`${accountModels.length} models from your account (press ↻ to refresh).`;
+let keyTimer; keyEl.addEventListener('input',()=>{clearTimeout(keyTimer);keyTimer=setTimeout(()=>loadModels(true),800);});
+
+/* ---------- Model-dependent options ---------- */
+const family = m => m.startsWith('dall-e-2') ? 'd2' : m.startsWith('dall-e-3') ? 'd3' : 'gpt';
+const OPTS = {
+  gpt:{size:[['auto','Auto'],['1024x1024','Square (1024x1024)'],['1024x1536','Portrait (1024x1536)'],['1536x1024','Landscape (1536x1024)'],['2560x1440','2K (2560x1440)'],['3840x2160','4K (3840x2160)'],['custom','Custom']],
+       quality:[['auto','Auto'],['low','Low'],['medium','Medium'],['high','High'],['xhigh','Extra high'],['max','Max']]},
+  d3:{size:[['1024x1024','Square (1024×1024)'],['1792x1024','Landscape (1792×1024)'],['1024x1792','Portrait (1024×1792)']],
+      quality:[['standard','Standard'],['hd','HD']]},
+  d2:{size:[['1024x1024','1024×1024'],['512x512','512×512'],['256x256','256×256']],quality:[['standard','Standard']]}
+};
+function fill(sel, list, keep){const prev=keep??sel.value;sel.innerHTML=list.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');if(list.some(o=>o[0]===prev))sel.value=prev;}
+function applyModel(){
+  const f = family(modelName());
+  fill($('#size'), OPTS[f].size); fill($('#quality'), OPTS[f].quality);
+  document.querySelectorAll('.row.gpt').forEach(r=>r.style.display=f==='gpt'?'':'none');
+  $('#styleRow').style.display = f==='d3'?'':'none';
+  $('#fidelityRow').style.display = f==='gpt'?'':'none';
+  const c=$('#count'); c.max = f==='d3' ? 1 : 10; if(+c.value>+c.max) c.value=c.max; $('#countVal').textContent=c.value;
+  updateComp(); updateCustom(); saveSettings();
+}
+function updateComp(){$('#compRow').style.display = (family(modelName())==='gpt' && ['jpeg','webp'].includes($('#format').value))?'':'none'; $('#compVal').textContent=$('#compression').value;}
+function updateCustom(){$('#customSizeRow').style.display = $('#size').value==='custom'?'':'none';}
+$('#model').addEventListener('change', ()=>{$('#customModelRow').style.display=$('#model').value==='__custom'?'':'none';applyModel();});
+$('#modelCustom').addEventListener('change', applyModel);
+$('#format').addEventListener('change', ()=>{updateComp();saveSettings();});
+$('#compression').addEventListener('input', updateComp);
+$('#size').addEventListener('change', ()=>{updateCustom();saveSettings();});
+$('#count').addEventListener('input', ()=>{$('#countVal').textContent=$('#count').value;});
+
+/* ---------- Settings persistence ---------- */
+const SET_IDS=['model','modelCustom','size','customSize','quality','complexity','style','fidelity','count','format','compression','background','moderation','partial','extra'];
+function getSettings(){const o={};SET_IDS.forEach(id=>o[id]=$('#'+id).value);return o;}
+function saveSettings(){localStorage.setItem(LS+'settings',JSON.stringify(getSettings()));}
+function loadSettings(s){
+  if(!s) return;
+  if(s.model) renderModels(s.model);
+  applyModel();
+  SET_IDS.forEach(id=>{ if(s[id]!==undefined && id!=='model') $('#'+id).value=s[id]; });
+  $('#countVal').textContent=$('#count').value; updateComp(); updateCustom(); saveSettings();
+}
+SET_IDS.forEach(id=>$('#'+id).addEventListener('change',saveSettings));
+try{loadSettings(JSON.parse(localStorage.getItem(LS+'settings')))}catch{}
+applyModel();
+try{loadSettings(JSON.parse(localStorage.getItem(LS+'settings')))}catch{}
+
+/* ---------- Prompt & attachments ---------- */
+const promptEl=$('#prompt');
+let attachments=[]; // {id, blob, url, name, mask}
+promptEl.value = localStorage.getItem(LS+'prompt')||'';
+promptEl.addEventListener('input',()=>{localStorage.setItem(LS+'prompt',promptEl.value);updateSend();});
+function updateSend(){$('#sendBtn').classList.toggle('ready', !!promptEl.value.trim());}
+updateSend();
+function addFiles(files){
+  for(const f of files){ if(!f.type.startsWith('image/')) continue;
+    attachments.push({id:crypto.randomUUID(), blob:f, url:URL.createObjectURL(f), name:f.name||'image.png', mask:false}); }
+  renderAtt();
+}
+function renderAtt(){
+  $('#attachments').innerHTML = attachments.map(a=>`<div class="att"><img src="${a.url}"><button class="x" data-x="${a.id}">×</button><div class="tag ${a.mask?'mask':''}" data-m="${a.id}" title="Toggle: use as mask (transparent areas = where to edit)">${a.mask?'MASK':'image'}</div></div>`).join('');
+  $('#attachments').style.display = attachments.length?'flex':'none';
+}
+$('#attachments').onclick = e => {
+  const x=e.target.dataset.x, m=e.target.dataset.m;
+  if(x){attachments=attachments.filter(a=>a.id!==x);renderAtt();}
+  if(m){attachments.forEach(a=>a.mask = a.id===m ? !a.mask : false);renderAtt();}
+};
+renderAtt();
+$('#attachBtn').onclick=()=>$('#fileInput').click();
+$('#fileInput').onchange=e=>{addFiles(e.target.files);e.target.value='';};
+promptEl.addEventListener('paste',e=>{const fs=[...e.clipboardData.files];if(fs.length){e.preventDefault();addFiles(fs);}});
+const pb=$('#promptBox');
+pb.addEventListener('dragover',e=>{e.preventDefault();pb.classList.add('drag');});
+pb.addEventListener('dragleave',()=>pb.classList.remove('drag'));
+pb.addEventListener('drop',e=>{e.preventDefault();pb.classList.remove('drag');addFiles(e.dataTransfer.files);});
+promptEl.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();generate();}});
+$('#sendBtn').onclick=generate;
+
+/* ---------- Templates ---------- */
+const TEMPLATES=[
+  ['Product shot','A sleek matte-black wireless headphone on a floating stone pedestal, soft studio lighting, subtle reflections, minimal beige background, commercial product photography, 85mm lens.'],
+  ['3D cartoon scene','A cheerful 3D animated-style scene of a group of friends shopping in a colorful toy store, balloons and bunting overhead, a happy golden puppy, vibrant colors, soft global illumination.'],
+  ['Logo / sticker','A flat vector sticker of a smiling coffee cup with steam forming a heart, bold outlines, limited palette, white border, transparent background.'],
+  ['Cinematic portrait','Cinematic close-up portrait of an elderly fisherman at golden hour, weathered skin, shallow depth of field, film grain, warm teal-and-orange color grading.'],
+  ['Isometric room','Isometric cutaway of a cozy gamer bedroom at night, neon LED strips, plants, bookshelf, tiny details, soft pastel palette, 3D render.'],
+  ['Watercolor landscape','Loose watercolor painting of a misty mountain village in Vietnam with rice terraces, soft washes, paper texture visible.'],
+  ['Infographic poster','A clean infographic poster titled "How Coffee Is Made" with 5 numbered steps, simple icons, readable typography, earthy color palette.'],
+  ['Edit: change background','Keep the subject exactly the same, replace the background with a bright sunny beach with palm trees. Match lighting naturally.'],
+];
+$('#tplGrid').innerHTML=TEMPLATES.map(([t,p],i)=>`<div class="t" data-i="${i}"><b>${t}</b><span>${p}</span></div>`).join('');
+$('#tplGrid').onclick=e=>{const t=e.target.closest('.t');if(!t)return;promptEl.value=TEMPLATES[t.dataset.i][1];promptEl.dispatchEvent(new Event('input'));$('#tplModal').classList.remove('open');promptEl.focus();};
+$('#tplBtn').onclick=()=>$('#tplModal').classList.add('open');
+$('#tplClose').onclick=()=>$('#tplModal').classList.remove('open');
+
+/* ---------- Gallery ---------- */
+const gallery=$('#gallery');
+let shown=[]; // list of {run, idx, el}
+function updateEmpty(){$('#empty').style.display = gallery.children.length?'none':'flex';}
+updateEmpty();
+const ICON={
+  dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+  del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg>'
+};
+function makeCard(){
+  const el=document.createElement('div'); el.className='card loading';
+  el.innerHTML='<img alt="" style="display:none"><div class="status">Generating…</div>';
+  gallery.prepend(el); updateEmpty(); return el;
+}
+function finishCard(el, run, idx){
+  el.className='card';
+  const img=el.querySelector('img'); img.src=run.images[idx]; img.style.display='block';
+  el.querySelector('.status')?.remove();
+  const acts=document.createElement('div'); acts.className='acts';
+  acts.innerHTML=`<button title="Download" data-a="dl">${ICON.dl}</button><button title="Edit this image" data-a="edit">${ICON.edit}</button><button title="Remove from view" data-a="del">${ICON.del}</button>`;
+  el.appendChild(acts);
+  el.onclick=e=>{
+    const a=e.target.closest('button')?.dataset.a;
+    if(a==='dl') return download(run,idx);
+    if(a==='edit') return useAsInput(run.images[idx]);
+    if(a==='del'){el.remove();updateEmpty();return;}
+    openLightbox(run,idx);
+  };
+}
+function errorCard(el,msg){el.className='card err';el.innerHTML='';el.textContent=msg;el.onclick=null;
+  const b=document.createElement('button');b.className='btn';b.style.cssText='position:absolute;top:6px;right:6px;color:#fff';b.textContent='✕';b.onclick=()=>{el.remove();updateEmpty();};el.appendChild(b);}
+$('#clearBtn').onclick=()=>{gallery.innerHTML='';updateEmpty();};
+
+function extOf(run){return run.params.output_format||'png';}
+function download(run,idx){const a=document.createElement('a');a.href=run.images[idx];a.download=`image-${new Date(run.time).toISOString().replace(/[:.]/g,'-')}-${idx+1}.${extOf(run)}`;a.click();}
+async function useAsInput(dataUrl){const blob=await (await fetch(dataUrl)).blob();addFiles([new File([blob],'input.'+(blob.type.split('/')[1]||'png'),{type:blob.type})]);$('#lightbox').classList.remove('open');$('#secPrompt').classList.remove('collapsed');promptEl.focus();toast('Added as reference image — describe the edit and send.');}
+
+/* ---------- Lightbox ---------- */
+let lbCur=null;
+function openLightbox(run,idx){
+  lbCur={run,idx};
+  $('#lbImg').src=run.images[idx];
+  $('#lbPrompt').textContent=run.prompt;
+  const rp=run.revised?.[idx]; $('#lbRevisedWrap').style.display=rp?'':'none'; $('#lbRevised').textContent=rp||'';
+  const kv={Model:run.params.model, Mode:run.mode, ...Object.fromEntries(Object.entries(run.params).filter(([k])=>!['model','prompt','stream','n','response_format'].includes(k))), Time:new Date(run.time).toLocaleString(), 'Duration':run.ms?((run.ms/1000).toFixed(1)+'s'):''};
+  if(run.usage?.[idx]) kv.Tokens=`${run.usage[idx].input_tokens??'?'} in / ${run.usage[idx].output_tokens??'?'} out`;
+  $('#lbKv').innerHTML=Object.entries(kv).filter(([,v])=>v!==''&&v!==undefined).map(([k,v])=>`<div>${k}</div><div>${String(typeof v==='object'?JSON.stringify(v):v).replace(/</g,'&lt;')}</div>`).join('');
+  $('#lightbox').classList.add('open');
+}
+$('#lbClose').onclick=()=>$('#lightbox').classList.remove('open');
+$('#lightbox').onclick=e=>{if(e.target.id==='lightbox')$('#lightbox').classList.remove('open');};
+$('#tplModal').onclick=e=>{if(e.target.id==='tplModal')$('#tplModal').classList.remove('open');};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#lightbox').classList.remove('open');$('#tplModal').classList.remove('open');$('#drawer').classList.remove('open');}});
+$('#lbDl').onclick=()=>download(lbCur.run,lbCur.idx);
+$('#lbEdit').onclick=()=>useAsInput(lbCur.run.images[lbCur.idx]);
+$('#lbCopy').onclick=()=>{navigator.clipboard.writeText(lbCur.run.prompt);toast('Prompt copied');};
+$('#lbReuse').onclick=()=>{promptEl.value=lbCur.run.prompt;promptEl.dispatchEvent(new Event('input'));if(lbCur.run.ui)loadSettings(lbCur.run.ui);$('#lightbox').classList.remove('open');toast('Prompt & settings restored');};
+
+/* ---------- History drawer ---------- */
+async function renderHistory(){
+  const runs=await allRuns();
+  $('#histList').innerHTML = runs.length ? runs.map(r=>`<div class="hitem" data-id="${r.id}">
+    <div class="thumbs">${r.images.slice(0,2).map(s=>`<img src="${s}">`).join('')}</div>
+    <div class="meta"><div class="p">${r.prompt.replace(/</g,'&lt;')}</div><div class="d">${new Date(r.time).toLocaleString()} · ${r.params.model} · ${r.images.length} img</div></div>
+    <button class="btn danger" data-del="${r.id}" title="Delete">${ICON.del}</button></div>`).join('')
+    : '<div style="color:var(--muted);padding:20px;text-align:center">No history yet</div>';
+}
+$('#histBtn').onclick=async()=>{const d=$('#drawer');d.classList.toggle('open');if(d.classList.contains('open'))renderHistory();};
+$('#histClose').onclick=()=>$('#drawer').classList.remove('open');
+$('#histClear').onclick=async()=>{if(confirm('Delete all history? This cannot be undone.')){await clearRuns();renderHistory();}};
+$('#histList').onclick=async e=>{
+  const del=e.target.closest('[data-del]');
+  if(del){e.stopPropagation();await deleteRun(del.dataset.del);renderHistory();return;}
+  const it=e.target.closest('.hitem'); if(!it) return;
+  const run=(await allRuns()).find(r=>r.id===it.dataset.id);
+  run.images.forEach((_,i)=>finishCard(makeCard(),run,i));
+};
+
+/* ---------- API calls ---------- */
+function headers(json){
+  const h={Authorization:'Bearer '+keyEl.value.trim()};
+  const org=$('#orgId').value.trim(); if(org) h['OpenAI-Organization']=org;
+  if(json) h['Content-Type']='application/json';
+  return h;
+}
+function buildParams(){
+  const s=getSettings(), f=family(modelName());
+  const p={model:modelName(), prompt:promptEl.value.trim()};
+  const size = s.size==='custom' ? s.customSize.trim() : s.size;
+  if(size) p.size=size;
+  if(f==='gpt'){
+    if(s.quality) p.quality=s.quality;
+    if(s.complexity) p.complexity=s.complexity;
+    p.output_format=s.format;
+    if(['jpeg','webp'].includes(s.format)) p.output_compression=+s.compression;
+    if(s.background!=='auto') p.background=s.background;
+    if(s.moderation!=='auto') p.moderation=s.moderation;
+    if(+s.partial>0){p.stream=true;p.partial_images=+s.partial;}
+  } else {
+    p.response_format='b64_json';
+    if(f==='d3'){p.quality=s.quality;p.style=s.style;}
+  }
+  if(s.extra.trim()){
+    let ex; try{ex=JSON.parse(s.extra);}catch{throw new Error('Extra parameters is not valid JSON');}
+    Object.assign(p,ex);
+  }
+  return p;
+}
+async function apiError(res){
+  let msg=`HTTP ${res.status}`;
+  try{const j=await res.json();msg=j.error?.message||msg;}catch{}
+  return new Error(msg);
+}
+// One request producing one image. onPartial(b64) for streaming previews.
+async function requestOne(params, mode, onPartial){
+  const url=apiBase()+(mode==='edit'?'/images/edits':'/images/generations');
+  let res;
+  if(mode==='edit'){
+    const fd=new FormData();
+    const f=family(params.model);
+    for(const [k,v] of Object.entries(params)){
+      if(v===undefined||v===null) continue;
+      fd.append(k, typeof v==='object'?JSON.stringify(v):String(v));
+    }
+    if(params.input_fidelity===undefined && $('#fidelity').value) fd.append('input_fidelity',$('#fidelity').value);
+    const imgs=attachments.filter(a=>!a.mask), mask=attachments.find(a=>a.mask);
+    if(!imgs.length) throw new Error('Edit mode needs at least one non-mask image');
+    if(f==='gpt') imgs.forEach(a=>fd.append('image[]',a.blob,a.name));
+    else fd.append('image',imgs[0].blob,imgs[0].name);
+    if(mask) fd.append('mask',mask.blob,mask.name);
+    res=await fetch(url,{method:'POST',headers:headers(false),body:fd});
+  } else {
+    res=await fetch(url,{method:'POST',headers:headers(true),body:JSON.stringify(params)});
+  }
+  if(!res.ok) throw await apiError(res);
+  if(!params.stream){
+    const j=await res.json(); const d=j.data?.[0];
+    if(!d) throw new Error('No image returned');
+    return {b64:d.b64_json, url:d.url, revised:d.revised_prompt, usage:j.usage};
+  }
+  // SSE streaming
+  const reader=res.body.getReader(), dec=new TextDecoder(); let buf='', final=null;
+  while(true){
+    const {done,value}=await reader.read(); if(done) break;
+    buf+=dec.decode(value,{stream:true});
+    let i; while((i=buf.indexOf('\n\n'))>=0){
+      const chunk=buf.slice(0,i); buf=buf.slice(i+2);
+      const data=chunk.split('\n').filter(l=>l.startsWith('data:')).map(l=>l.slice(5).trim()).join('');
+      if(!data||data==='[DONE]') continue;
+      let ev; try{ev=JSON.parse(data);}catch{continue;}
+      if(ev.type==='error'||ev.error) throw new Error(ev.error?.message||ev.message||'Stream error');
+      if(ev.type?.endsWith('partial_image')) onPartial?.(ev.b64_json, ev.partial_image_index);
+      else if(ev.type?.endsWith('completed')) final={b64:ev.b64_json, revised:ev.revised_prompt, usage:ev.usage};
+    }
+  }
+  if(!final) throw new Error('Stream ended without a final image');
+  return final;
+}
+
+let totalIn=0,totalOut=0;
+async function generate(){
+  if(!keyEl.value.trim()){ $('#secKey').classList.remove('collapsed'); keyEl.focus(); return toast('Enter your OpenAI API key first'); }
+  if(!promptEl.value.trim()) return toast('Write a prompt first');
+  let params; try{params=buildParams();}catch(e){return toast(e.message);}
+  const mode = attachments.some(a=>!a.mask) ? 'edit' : 'generate';
+  const n=+$('#count').value, fmt=params.output_format||'png', mime='image/'+(fmt==='svg'?'svg+xml':fmt);
+  const ui=getSettings();
+  const run={id:crypto.randomUUID(), time:Date.now(), prompt:params.prompt, params:{...params}, ui, mode, images:[], revised:[], usage:[]};
+  const t0=performance.now();
+  const cards=Array.from({length:n},()=>makeCard());
+  const results=await Promise.allSettled(cards.map(async card=>{
+    const r=await requestOne(params, mode, (b64,idx)=>{
+      const img=card.querySelector('img'); img.src=`data:${mime};base64,${b64}`; img.style.display='block';
+      card.style.aspectRatio='auto'; card.querySelector('.status').textContent=`Preview ${(idx??0)+1}/${params.partial_images}…`;
+    });
+    let src = r.b64 ? `data:${mime};base64,${r.b64}` : r.url;
+    if(!r.b64 && r.url){ try{ const b=await (await fetch(r.url)).blob(); src=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b);}); }catch{} }
+    return {src, revised:r.revised, usage:r.usage, card};
+  }));
+  run.ms=performance.now()-t0;
+  results.forEach((r,i)=>{
+    if(r.status==='fulfilled'){
+      const idx=run.images.push(r.value.src)-1; run.revised.push(r.value.revised||''); run.usage.push(r.value.usage||null);
+      if(r.value.usage){totalIn+=r.value.usage.input_tokens||0;totalOut+=r.value.usage.output_tokens||0;}
+      finishCard(cards[i],run,idx);
+    } else errorCard(cards[i], r.reason?.message||String(r.reason));
+  });
+  if(totalIn||totalOut) $('#usageLine').textContent=`Session usage: ${totalIn.toLocaleString()} input · ${totalOut.toLocaleString()} output tokens`;
+  if(run.images.length){ try{await saveRun(run);}catch(e){console.warn('history save failed',e);} }
+  const fails=results.filter(r=>r.status==='rejected').length;
+  if(fails) toast(`${fails} of ${n} request(s) failed: ${results.find(r=>r.status==='rejected').reason?.message}`,6000);
+}
+</script>
+</body>
+</html>
